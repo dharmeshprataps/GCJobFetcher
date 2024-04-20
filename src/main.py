@@ -3,7 +3,6 @@ import pandas as pd
 from src.Sources import JobSources, job_sources, AnalyserSources, analyser_sources
 import concurrent.futures
 
-from src.base.AbstractJobFetcher import AbstractJobFetcher
 
 sources_fetch_job = [JobSources.LINKEDIN]
 source_analyse_llm = AnalyserSources.GEMINI
@@ -11,6 +10,7 @@ source_analyse_llm = AnalyserSources.GEMINI
 base_url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
 
 
+# TODO No need for making excel anymore can still create for safety
 def convert_to_excel(elements, name):
     df = pd.DataFrame(elements)
     df.to_excel(f'{name}.xlsx', index=False)
@@ -22,6 +22,7 @@ def process_url(job_listing, job_source):
     analyser_source = analyser_sources[source_analyse_llm]
     analysed_json = analyser_source.generate_jd_analysis(text)
     job_listing.update(analysed_json)
+    # TODO add push jobs to DB here, please test what is getting pushed up to server
     return job_listing
 
 
