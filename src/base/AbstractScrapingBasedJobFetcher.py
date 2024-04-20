@@ -12,8 +12,9 @@ Base Class: ->[Fetch Jobs,Fetch JDs, CollateThemTogether, PushToDB]
 
 
 class AbstractScrapingBasedJobFetcher(AbstractJobFetcher):
-    def __init__(self, proxies):
-        super().__init__(proxies)
+
+    def __init__(self):
+        super().__init__()
 
     @abc.abstractmethod
     def fetch_jobs(self, job_type, location, experience, url):

@@ -1,17 +1,17 @@
-from abc import ABC
-
 from bs4 import BeautifulSoup
 
 from src import TorProxyConfiguration
 from src.base.AbstractScrapingBasedJobFetcher import AbstractScrapingBasedJobFetcher
+from src.base.ProxyService import get_proxy
 
 
 class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
 
-    def __init__(self, proxies):
-        super().__init__(proxies)
+    def __init__(self):
+        super().__init__()
 
     def fetch_jobs(self, job_type, location, experience, url):
+        self.proxies = get_proxy()
         headers = {
             'authority': 'www.linkedin.com',
             'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,'
@@ -50,7 +50,7 @@ class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
         return job_listings
 
     def fetch_job_description(self, link):
-        TorProxyConfiguration.change_tor_ip_address("HellO@WorlD")
+        self.proxies = get_proxy()
         headers = {
             'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'accept-language': 'en-GB,en-US;q=0.9,en;q=0.8',
