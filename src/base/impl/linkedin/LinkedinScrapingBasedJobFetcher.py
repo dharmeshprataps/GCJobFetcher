@@ -1,16 +1,22 @@
+import re
+
 from bs4 import BeautifulSoup
 
-from src import TorProxyConfiguration
 from src.base.AbstractScrapingBasedJobFetcher import AbstractScrapingBasedJobFetcher
 from src.base.ProxyService import get_proxy
 
 
 class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, url):
+        super().__init__(url)
 
-    def fetch_jobs(self, job_type, location, experience, url):
+    def extract_job_id(self, data):
+        job_link = self.extract_jd_link(data)
+        match = re.search(r"-([0-9]+)\?", job_link)
+        return match.group(1) if match else None
+
+    def fetch_jobs(self, job_type, location, experience):
         self.proxies = get_proxy()
         headers = {
             'authority': 'www.linkedin.com',
@@ -19,12 +25,12 @@ class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
             'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36'
         }
         experience_level = get_experience_level(experience)
-        soup = self.fetch_job_listing_page_text(url,
+        soup = self.fetch_job_listing_page_text(self.url,
                                                 {
                                                     "keywords": job_type,
                                                     "location": location['name'],
                                                     "f_E": experience_level,
-                                                    "f_TPR": 86400,
+                                                    "f_TPR": 'r86400',
                                                     "start": 0
                                                 },
                                                 headers
@@ -44,7 +50,9 @@ class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
                 "job_title": job_title,
                 "company_name": company_name,
                 "location": location_id,
-                "requested_yoe": experience
+                "requested_yoe": experience,
+                "platform": "LINKEDIN",
+                "job_id": self.extract_job_id(job_card)
             })
 
         return job_listings
@@ -55,14 +63,14 @@ class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
             'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'accept-language': 'en-GB,en-US;q=0.9,en;q=0.8',
         }
-        response = self.make_get_request(link, headers, {})
+        response = self.make_get_request_with_tor(link, headers, {})
         return get_job_description_linkedin(response.text)
 
     def extract_job_title(self, job_card):
-        return extract_text('h3', 'base-search-card__title', job_card)
+        return self.extract_text('h3', 'base-search-card__title', job_card)
 
     def extract_company_name(self, job_card):
-        return extract_text('h4', 'base-search-card__subtitle', job_card)
+        return self.extract_text('h4', 'base-search-card__subtitle', job_card)
 
     def extract_company_logo(self, job_card):
         return get_company_logo_link('img', "artdeco-entity-image", job_card)
@@ -80,11 +88,6 @@ class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
 def get_company_logo_link(element_type, element_class, soup):
     element = soup.find(element_type, class_=element_class)
     return element['data-delayed-url'] if element else None
-
-
-def extract_text(element_type, element_class, soup):
-    element = soup.find(element_type, class_=element_class)
-    return element.get_text(strip=True) if element else None
 
 
 def get_job_description_linkedin(res_text):

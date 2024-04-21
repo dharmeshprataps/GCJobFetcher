@@ -13,12 +13,17 @@ Base Class: ->[Fetch Jobs,Fetch JDs, CollateThemTogether, PushToDB]
 
 class AbstractScrapingBasedJobFetcher(AbstractJobFetcher):
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, url):
+        super().__init__(url)
 
     @abc.abstractmethod
-    def fetch_jobs(self, job_type, location, experience, url):
+    def extract_job_id(self, data):
         pass
+
+    @abc.abstractmethod
+    def fetch_jobs(self, job_type, location, experience):
+        pass
+
 
     @abc.abstractmethod
     def fetch_job_description(self, link):
@@ -49,6 +54,10 @@ class AbstractScrapingBasedJobFetcher(AbstractJobFetcher):
         pass
 
     def fetch_job_listing_page_text(self, url, params, headers):
-        response = self.make_get_request(url, headers,
-                                         params)
+        response = self.make_get_request_with_tor(url, headers,
+                                                  params)
         return BeautifulSoup(response.text, 'html.parser')
+
+    def extract_text(self, element_type, element_class, soup):
+        element = soup.find(element_type, class_=element_class)
+        return element.get_text(strip=True) if element else None
