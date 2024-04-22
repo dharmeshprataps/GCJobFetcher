@@ -27,7 +27,7 @@ class NaukriApiBasedJobFetcher(AbstractApiBasedJobFetcher, ABC):
             'pageNo': '1',
             'k': f'{job_type}',
             'experience': f'{experience}',
-            'location': f'{location['name']}',
+            'location': f'{location["name"]}',
             'accept-language': 'en-GB,en-US;q=0.9,en;q=0.8'
         }
 
