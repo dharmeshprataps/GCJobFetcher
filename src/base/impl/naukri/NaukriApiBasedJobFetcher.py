@@ -27,9 +27,12 @@ class NaukriApiBasedJobFetcher(AbstractApiBasedJobFetcher, ABC):
             'pageNo': '1',
             'k': f'{job_type}',
             'experience': f'{experience}',
-            'location': f'{location["name"]}',
+            'location': f'{location['city']}',
             'accept-language': 'en-GB,en-US;q=0.9,en;q=0.8'
         }
+        if experience == "INTERNSHIP":
+            params['experience'] = 0
+            params['qcinternshipDuration'] = -1
 
         response = self.make_get_request_without_tor(self.url, headers, params)
         jobs = response.json().get('jobDetails', [])
@@ -76,6 +79,7 @@ class NaukriApiBasedJobFetcher(AbstractApiBasedJobFetcher, ABC):
 
     def extract_company_logo(self, data):
         company_name = self.extract_company_name(data)
+        company_name = company_name.lower()
         return f"https://static.ambitionbox.com/alpha/company/photos/logos/{'-'.join(company_name.split(' '))}.jpg"
 
     def extract_jd_link(self, data):

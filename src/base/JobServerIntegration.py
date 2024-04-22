@@ -1,4 +1,6 @@
+import ast
 import json
+import time
 
 import requests
 
@@ -11,16 +13,17 @@ def push_jobs_to_server(analysed_json):
     }
     response = None
     try:
-        max_exp = int(analysed_json["max_exp"])
+        max_exp = int(analysed_json["max_experience"])
     except Exception:
         max_exp = 10
 
     try:
-        min_exp = int(analysed_json["min_exp"])
+        min_exp = int(analysed_json["min_experience"])
     except Exception:
         min_exp = 0
     try:
-        analysed_json['skills'] = json.loads(analysed_json["skills"]) if (check_if_float(analysed_json['skills'])) != "" else []
+        analysed_json['skills'] = json.loads(analysed_json["skills"]) if (check_if_float(
+            analysed_json['skills'])) != "" else []
         job_location_id_map = {'ffb61004-fe4f-433d-bc88-d790d97cc1ad': 'Bengaluru, Karnataka, India',
                                '8ff7c729-cf88-45fc-8f64-c8088d267ed1': 'Hyderabad, Telangana, India',
                                '9f9bd9d3-7cd5-40a4-bcd3-58ff669a454a': 'Pune, Maharashtra, India',
@@ -41,27 +44,24 @@ def push_jobs_to_server(analysed_json):
                                '02904178-9750-4625-8099-fb23902764ce': 'Visakhapatnam, Andhra Pradesh, India',
                                'b6107054-353e-469a-8b7b-e49ed58c3084': 'Nagpur, Maharashtra, India',
                                '25327d59-0f6d-4864-b48b-948b2ff5bedc': 'Mysuru, Karnataka, India'}
-        experience_level = {'1': 'Internship', '2': 'Entry Level', '3': 'Associate', '4': 'Mid Senior'}
         data = {
             "location_id": analysed_json["location"],
             "platform_job_id": str(analysed_json['job_id']),
-            "title": analysed_json["title"],
-            "company": analysed_json["company"],
+            "title": analysed_json["job_title"],
+            "company": analysed_json["company_name"],
             "min_exp": min_exp,
             "max_exp": max_exp,
             "job_location": job_location_id_map[analysed_json["location"]],
             "skills": analysed_json['skills'],
             "job_type": analysed_json['job_type'],
-            "exp_type": experience_level[str(analysed_json['experience_level'])],
-            "emp_type": "FULL_TIME" if analysed_json['experience_level'] != 1 else "Internship",
-            "job_platform": "LINKEDIN",
+            "emp_type": "FULL_TIME" if analysed_json['requested_yoe'] != "INTERNSHIP" else "INTERNSHIP",
+            "job_platform": analysed_json['platform'],
             "industry": "TECH",
-            "job_link": analysed_json["link"],
-            "description": "",
+            "job_link": analysed_json["jd_link"],
             "company_logo": analysed_json["company_logo"],
-            "qualifications": analysed_json['qualifications'],
+            "qualifications": convertStringToList(check_if_float(analysed_json['qualifications'])),
             "about_company": check_if_float(analysed_json['about_company']),
-            "responsibilities": analysed_json["responsibilities"]
+            "responsibilities": convertStringToList(check_if_float(analysed_json["responsibilities"]))
         }
         if 'set()' in data["skills"]:
             data["skills"] = []
@@ -71,6 +71,45 @@ def push_jobs_to_server(analysed_json):
     except Exception:
         pass
     print(response.json())
+
+
+def convertStringToList(str):
+    if str[0] != "[":
+        return [str]
+    try:
+        x = ast.literal_eval(str)
+        x = [n.strip() for n in x]
+        return x
+    except Exception:
+        return []
+
+def get_locations():
+    url = "http://ec2-3-108-162-37.ap-south-1.compute.amazonaws.com/get-all-location"
+
+    payload = ""
+    headers = {
+        'X-AUTH-TOKEN': 'yCqBEYm6fQlKpOUjPgMUHU7ebmVYcoQp',
+        'Content-Type': 'application/json'
+    }
+    flag = False
+    location_data = {"data": []}
+    while not flag:
+        try:
+            response = requests.request("GET", url, headers=headers, data=payload)
+            location_data = json.loads(response.text)
+            if "message" in location_data:
+                raise Exception("Data not fetched!!!")
+            else:
+                flag = True
+        except Exception as exp:
+            print(exp)
+            time.sleep(5)
+
+    cities = []
+    for loc_data in location_data["data"]:
+        cities.append({"city": loc_data['city'], "id": loc_data['id']})
+
+    return cities
 
 
 def check_if_float(data):

@@ -9,19 +9,17 @@ import google.generativeai as genai
 
 class GeminiLLMBasedAnalyser(AbstractLLMBasedAnalyser, ABC):
     def generate_jd_analysis(self, j_d):
-        print(time.time().__str__() + " -> ")
         GOOGLE_API_KEY = "REDACTED_GOOGLE_API_KEY"
         genai.configure(api_key=GOOGLE_API_KEY)
         if random.randint(0, 10) == 5:
             time.sleep(2)
         model = genai.GenerativeModel('gemini-pro')
         analysed_json = self.generate_analysed_json(j_d, model)
-        min_experience, max_experience = (analysed_json["min_experience"], analysed_json["max_experience"])
-        skills = json.dumps(analysed_json["skills"])
-        qualifications = json.dumps(analysed_json["qualifications"])
-        responsibilities = json.dumps(analysed_json["responsibilities"])
-        about_company = json.dumps(analysed_json["about_company"])
-        print(time.time().__str__() + " -> ")
+        min_experience, max_experience = (analysed_json.get("min_experience", 0), analysed_json.get("max_experience", 10))
+        skills = json.dumps(analysed_json.get("skills", []))
+        qualifications = json.dumps(analysed_json.get("qualifications", []))
+        responsibilities = json.dumps(analysed_json.get("responsibilities", []))
+        about_company = json.dumps(analysed_json.get("about_company", ""))
         return {
             "about_company": about_company,
             "responsibilities": responsibilities,

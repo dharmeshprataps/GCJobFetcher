@@ -28,7 +28,7 @@ class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
         soup = self.fetch_job_listing_page_text(self.url,
                                                 {
                                                     "keywords": job_type,
-                                                    "location": location['name'],
+                                                    "location": location['city'],
                                                     "f_E": experience_level,
                                                     "f_TPR": 'r86400',
                                                     "start": 0
@@ -98,7 +98,7 @@ def get_job_description_linkedin(res_text):
 
 
 def get_experience_level(experience_level):
-    if experience_level == -1:
+    if experience_level == "INTERNSHIP":
         return "Internship"
     if experience_level <= 1:
         return "Entry Level"
