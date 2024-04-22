@@ -69,7 +69,7 @@ Ensure that the JSON structure is valid and accurately reflects the provided dat
 Treat fields like skills, responsibilities, and qualifications as lists, even if they contain only one item or none.
 Always verify the JSON for correctness, regardless of the input state.
 This format helps in ensuring that the data extraction task is clear and that the output is consistent, making it easier to integrate into systems that may consume this JSON data.
-
+Each item in skills list should be less than 30 chars
 
 
 

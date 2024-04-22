@@ -31,7 +31,7 @@ class LinkedinScrapingBasedJobFetcher(AbstractScrapingBasedJobFetcher):
                                                     "location": location['city'],
                                                     "f_E": experience_level,
                                                     "f_TPR": 'r86400',
-                                                    "start": 0
+                                                    "start": 0 if experience == "INTERNSHIP" else 25 * ((experience % 3) + 1)
                                                 },
                                                 headers
                                                 )
@@ -100,9 +100,9 @@ def get_job_description_linkedin(res_text):
 def get_experience_level(experience_level):
     if experience_level == "INTERNSHIP":
         return "Internship"
-    if experience_level <= 1:
+    if experience_level <= 2:
         return "Entry Level"
-    if experience_level <= 4:
+    if experience_level <= 5:
         return "Associate"
     if experience_level <= 7:
         return "Mid Senior"

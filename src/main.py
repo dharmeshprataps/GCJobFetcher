@@ -7,6 +7,7 @@ from src.base.JobServerIntegration import push_jobs_to_server, get_locations
 
 sources_fetch_job = [JobSources.LINKEDIN, JobSources.NAUKRI]
 source_analyse_llm = AnalyserSources.GEMINI
+fetched_jobs = set()
 
 base_url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
 
@@ -17,12 +18,12 @@ def convert_to_excel(elements, name):
     df.to_excel(f'{name}.xlsx', index=False)
 
 
-def push_job_to_db():
-
-    pass
-
-
 def process_url(job_listing, job_source):
+    if f"{job_listing['platform']}_{job_listing['job_id']}" not in fetched_jobs:
+        fetched_jobs.add(f"{job_listing['platform']}_{job_listing['job_id']}")
+    else:
+        print(f"Skipped {job_listing['platform']}_{job_listing['job_id']}")
+        return None
     url = job_listing["jd_link"]
     text = job_source.fetch_job_description(url)
     analyser_source = analyser_sources[source_analyse_llm]
@@ -56,9 +57,12 @@ if __name__ == '__main__':
                     convert_to_excel(job_listings, f"output{source.__str__()}")
 
                     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-                        futures = [executor.submit(process_url, job_listing, job_source) for job_listing in job_listings]
+                        futures = [executor.submit(process_url, job_listing, job_source) for job_listing in
+                                   job_listings]
 
                         for future in concurrent.futures.as_completed(futures):
-                            analysed_job_listing.append(future.result())
+                            result = future.result()
+                            if result:
+                                analysed_job_listing.append(result)
 
     convert_to_excel(analysed_job_listing, f"output1")
