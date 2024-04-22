@@ -42,16 +42,39 @@ class GeminiLLMBasedAnalyser(AbstractLLMBasedAnalyser, ABC):
         return analysed_json
 
     def generate_gpt_prompt(self, j_d):
-        return j_d + """
-            Convert this entry level job description to JSON with responsibilities, minimum experience required, max experience required, a list of 1-2 word skill required for the job, about comapny and qualifications required and give the output like:
-            {
-                "skills": list Of String if not found empty string,
-                "responsibilities": list Of String if not found [],
-                "qualifications": list Of String if not found [],
-                "about_company": String if not found empty string,
-                "min_experience": Integer if not found 0,
-                "max_experience": Integer if not found 10
-            }
-            and if data not present mark it as null and max_experience and min_experience should always be an Integer not null and all these fields should always be there
-            Always make sure JSON is correct no matter what
-            """
+        prompt = """
+        Task: Convert the provided job description into a structured JSON format that categorizes the essential information about the job. Use the following keys in the JSON object:
+
+skills: A list of essential skills required for the job, summarized in single or double words, such as "Python" or "Data Analysis". If no specific skills are mentioned in the job description, provide an empty list.
+responsibilities: A list of job responsibilities. If none are provided, return an empty list.
+qualifications: A list of required qualifications. If none are mentioned, return an empty list.
+about_company: A brief description of the company. If not provided, return an empty string.
+min_experience: The minimum years of experience required, expressed as an integer. If not specified, default to 0.
+max_experience: The maximum years of experience required, expressed as an integer. If not specified, default to 10.
+
+json output format:
+{
+    "skills": ["List", "Of", "Strings"],
+    "responsibilities": ["List", "Of", "Strings"],
+    "qualifications": ["List", "Of", "Strings"],
+    "about_company": "String",
+    "min_experience": 0,
+    "max_experience": 10
+}
+
+
+Notes:
+
+Ensure that the JSON structure is valid and accurately reflects the provided data or the specified defaults.
+Treat fields like skills, responsibilities, and qualifications as lists, even if they contain only one item or none.
+Always verify the JSON for correctness, regardless of the input state.
+This format helps in ensuring that the data extraction task is clear and that the output is consistent, making it easier to integrate into systems that may consume this JSON data.
+
+
+
+
+
+
+
+        """
+        return j_d + prompt
