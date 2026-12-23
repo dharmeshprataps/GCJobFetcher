@@ -1,4 +1,5 @@
 import json
+import os
 from abc import ABC
 
 from src.base.AbstractLLMBasedAnalyser import AbstractLLMBasedAnalyser
@@ -9,8 +10,10 @@ import google.generativeai as genai
 
 class GeminiLLMBasedAnalyser(AbstractLLMBasedAnalyser, ABC):
     def generate_jd_analysis(self, j_d):
-        GOOGLE_API_KEY = "REDACTED_GOOGLE_API_KEY"
-        genai.configure(api_key=GOOGLE_API_KEY)
+        google_api_key = os.getenv("GOOGLE_API_KEY")
+        if not google_api_key:
+            raise RuntimeError("Set the GOOGLE_API_KEY environment variable before using Gemini.")
+        genai.configure(api_key=google_api_key)
         if random.randint(0, 10) == 5:
             time.sleep(2)
         model = genai.GenerativeModel('gemini-pro')

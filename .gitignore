@@ -1,4 +1,6 @@
 .venv
+.env
+.env.*
 .idea
 main1.py
 __pycache__
